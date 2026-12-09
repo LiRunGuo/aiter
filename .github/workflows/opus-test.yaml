@@ -15,16 +15,13 @@ on:
       - '!docs/**'
       - '!LICENSE'
       - '!.gitignore'
-  pull_request_review:
-    types: [submitted]
-
   workflow_dispatch:
   schedule:
     - cron: '0 22 * * *'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: ${{ github.ref != 'refs/heads/main' && github.event_name != 'pull_request_review' }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
   ci-gate:

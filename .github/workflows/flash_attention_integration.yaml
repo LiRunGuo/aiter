@@ -44,13 +44,11 @@ on:
       - '.github/workflows/flash_attention_integration.yaml'
       - '.github/scripts/flash_attention/**'
       - '.github/workflows/ci-config.yaml'
-  pull_request_review:
-    types: [submitted]
   workflow_dispatch:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: ${{ github.ref != 'refs/heads/main' && github.event_name != 'pull_request_review' }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 env:
   # Keep on upstream (Dao-AILab) main; do not re-point at a personal fork/branch.

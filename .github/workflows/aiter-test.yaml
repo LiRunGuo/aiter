@@ -7,8 +7,6 @@ on:
     # labeled: re-run when adding ci:mi300x for MI300X standard tests or ci:multi-gpu for 8-GPU tests
     types: [opened, synchronize, reopened, ready_for_review, labeled]
     branches: [main]  # Triggers on PRs targeting `main`
-  pull_request_review:
-    types: [submitted]
 
   workflow_dispatch:
   schedule:
@@ -18,7 +16,7 @@ concurrency:
   # Keep scheduled main runs from blocking push-triggered validation.
   # Keep PR validation to one active run per PR and opt-in label.
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}-${{ github.event.pull_request.number && 'pr' || github.event_name }}-${{ github.event.action == 'labeled' && github.event.label.name || 'default' }}
-  cancel-in-progress: ${{ github.ref != 'refs/heads/main' && github.event_name != 'pull_request_review' }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 env:
   GPU_ARCH_LIST: ${{ (!github.event.pull_request || contains(github.event.pull_request.labels.*.name, 'ci:mi300x') || github.event.label.name == 'ci:mi300x') && 'gfx942;gfx950' || 'gfx950' }}
@@ -1744,7 +1742,7 @@ jobs:
           CI_GATE_RESULT: ${{ needs.ci-gate.result }}
           CI_GATE_SHOULD_RUN: ${{ needs.ci-gate.outputs.should_run }}
           CI_GATE_REASON: ${{ needs.ci-gate.outputs.reason }}
-          CI_GATE_REVIEW_DECISION: ${{ needs.ci-gate.outputs.review_decision }}
+          CI_GATE_DECISION: ${{ needs.ci-gate.outputs.gate_decision }}
           RUN_TESTS: ${{ needs.detect_aiter_test_scope.outputs.run_tests }}
           REQUEST_MULTIGPU_TESTS: ${{ needs.detect_aiter_test_scope.outputs.run_multigpu_tests }}
           RUN_MULTIGPU_TESTS: ${{ needs.detect_multigpu_test_scope.outputs.run_multigpu_tests }}
@@ -1767,7 +1765,7 @@ jobs:
             echo "- Heavy CI gate: ${CI_GATE_RESULT}"
             echo "- Heavy CI gate decision: ${CI_GATE_SHOULD_RUN:-unknown}"
             echo "- Heavy CI gate reason: ${CI_GATE_REASON:-unknown}"
-            echo "- Review decision: ${CI_GATE_REVIEW_DECISION:-unknown}"
+            echo "- Run-ci gate decision: ${CI_GATE_DECISION:-unknown}"
             echo "- Scope detection: ${DETECT_RESULT}"
             echo "- Aiter tests required: ${RUN_TESTS:-unknown}"
             echo "- Aiter multi-GPU tests requested: ${REQUEST_MULTIGPU_TESTS:-unknown}"
